@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style><title>امتحان سبوت أناتومي</title>
+<meta name="claude:search" content="Timed spot-test practice exam for practical anatomy: skull, thoracic cage and vertebrae, upper limb, lower limb, face and scalp, and neck. Pick chapters and old-exam or training questions, each photo shows for 10 to 30 seconds in random order while you write the answers on paper, then the key is revealed for self-marking. Like an anatomy lab practical or OSPE image-recognition quiz.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column. A dark "projector" stage shows the specimen photo; underneath it says what to write on paper,
+   then (after the time is up) the answer key with self-marking buttons. Review is a list of cards.
+   Palette: bone-warm neutrals with a deep anatomical blue as the accent and amber for time pressure
+   (red is left alone: the photos already use red arrows and markers). */
+:root{
+  --bg:#f3f1ec; --surface:#ffffff; --surface-2:#ebe8e0; --ink:#1a2030; --ink-2:#535e70; --line:#d8d3c6;
+  --acc:#1f4e79; --on-acc:#ffffff; --warn:#a85c00;
+  --ok:#17744e; --ok-bg:#dcf2e8; --bad:#b52a45; --bad-bg:#fbe1e6;
+  --stage:#0d1117; --stage-ink:#eef2f8; --stage-bar:#8ab4e8; --stage-warn:#ffb347; --stage-ok:#5fd3a0;
+  --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151c; --surface:#1a202b; --surface-2:#232b39; --ink:#e8ebf2; --ink-2:#9ba6b8; --line:#2f3a4c;
+    --acc:#7fb2e8; --on-acc:#0e1520; --warn:#ffb25e;
+    --ok:#53c78f; --ok-bg:#16352a; --bad:#ff8196; --bad-bg:#3d1b26;
+    --stage:#080b10; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151c; --surface:#1a202b; --surface-2:#232b39; --ink:#e8ebf2; --ink-2:#9ba6b8; --line:#2f3a4c;
+  --acc:#7fb2e8; --on-acc:#0e1520; --warn:#ffb25e;
+  --ok:#53c78f; --ok-bg:#16352a; --bad:#ff8196; --bad-bg:#3d1b26;
+  --stage:#080b10; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font:400 16px/1.6 var(--font);
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:940px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--ink-2);font-weight:500}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.2;font-weight:700;text-wrap:balance;margin-top:6px}
+.lead{color:var(--ink-2);margin-top:12px;max-width:62ch}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 16px;font-weight:500;min-height:42px}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{padding:13px 28px;font-size:18px;min-height:52px}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+
+/* setup */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:24px;display:grid;gap:24px}
+.field legend,.field .lab{font-weight:600;margin-bottom:8px;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:500;min-width:64px;text-align:center}
+.seg input:checked+label{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.seg input:disabled+label{opacity:.4;cursor:not-allowed}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.meta{color:var(--ink-2);font-size:14px}
+.setup-foot{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.chead .lab{margin:0}
+.chead .actions{gap:8px}
+.group{font-size:13px;font-weight:600;color:var(--ink-2);margin:14px 0 8px;letter-spacing:.03em}
+.group:first-of-type{margin-top:0}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.chap{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:64px}
+.chap input{position:absolute;opacity:0;pointer-events:none}
+.chap .box{width:22px;height:22px;border:2px solid var(--ink-2);border-radius:6px;display:grid;place-items:center;background:var(--surface)}
+.chap input:checked~.box{background:var(--acc);border-color:var(--acc)}
+.chap input:checked~.box::after{content:"";width:10px;height:5px;border-left:2.5px solid var(--on-acc);border-bottom:2.5px solid var(--on-acc);transform:rotate(-45deg) translate(1px,-1px)}
+.chap:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 11%,var(--surface))}
+.chap:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.ctext{display:grid;gap:0;min-width:0}
+.ctext b{font-weight:600;direction:ltr;text-align:start}
+.ctext small{color:var(--ink-2);font-size:13px}
+.cnum{font:500 15px/1 var(--mono);color:var(--ink-2);direction:ltr}
+
+/* exam */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.count{font-weight:600}
+.count small{color:var(--ink-2);font-weight:400;margin-inline-start:8px}
+.stage{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;height:clamp(240px,54vh,600px);height:clamp(240px,54dvh,600px)}
+.stage img{display:block;width:100%;height:100%;object-fit:contain;background:var(--stage)}
+.bar{position:absolute;inset:0 0 auto 0;height:7px;background:rgba(255,255,255,.14);z-index:2}
+.bar i{display:block;height:100%;width:100%;background:var(--stage-bar);transform-origin:100% 50%}
+.stage.warn .bar i{background:var(--stage-warn)}
+.stage.reveal .bar i{background:var(--stage-ok)}
+.clock{position:absolute;top:16px;left:14px;z-index:2;font:500 26px/1 var(--mono);background:rgba(10,8,16,.78);color:var(--stage-ink);padding:8px 12px;border-radius:9px;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.stage.warn .clock{color:var(--stage-warn)}
+.stage.reveal .clock{color:var(--stage-ok);font:600 17px/1 var(--font)}
+.veil{position:absolute;inset:0;z-index:3;background:var(--stage);color:var(--stage-ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;flex-direction:column;gap:8px}
+.veil[hidden]{display:none}
+.veil .big{font:500 clamp(56px,14vw,110px)/1 var(--mono)}
+.veil .msg{font-size:clamp(20px,4vw,26px);font-weight:600}
+.veil .sub{color:#aab4c6;font-size:15px}
+.below{margin-top:16px;display:grid;gap:10px}
+.paper{background:var(--surface);border:1px dashed var(--ink-2);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.paper .t{font-weight:600}
+.paper .t span{font:500 15px var(--mono);color:var(--ink-2);margin-inline-start:6px;direction:ltr;unicode-bidi:isolate}
+.paper ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.paper li{display:flex;gap:8px;align-items:center;font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+.rev{background:var(--surface);border:2px solid var(--ok);border-radius:12px;padding:6px 16px}
+.rev .rhead{font-weight:700;color:var(--ok);padding:8px 0 2px;font-size:15px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.rrow:first-of-type{border-top:0}
+.rrow .plabel{font-size:13px;color:var(--ink-2);font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rrow .ans{font-weight:600;font-size:18px;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere;white-space:pre-line}
+.marks{display:flex;gap:8px}
+.mark{border:1px solid var(--line);border-radius:10px;min-width:48px;min-height:48px;font-size:20px;background:var(--surface-2);font-weight:700;color:var(--ink-2)}
+.mark.y[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.mark.n[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.unsure{font-size:12px;border:1px solid var(--warn);color:var(--warn);border-radius:99px;padding:0 8px;font-weight:600}
+.note{font-size:13px;color:var(--ink-2);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.rev .note{margin:0 0 10px}
+.hint{margin-top:12px;color:var(--ink-2);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center}
+
+/* review */
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:18px}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score b{font:500 clamp(40px,10vw,64px)/1 var(--mono);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.score span{color:var(--ink-2)}
+.meter{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:3px 12px;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.chip.low{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.chip.full{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.chip b{font-family:var(--mono);font-weight:500;direction:ltr}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.filters{display:flex;gap:8px;margin:22px 0 12px;flex-wrap:wrap}
+.cards{display:grid;gap:14px}
+.card{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.thumb{border:0;padding:0;background:#fff;border-radius:10px;overflow:hidden;aspect-ratio:4/3;display:block;position:relative}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.cardhead{display:flex;gap:10px;align-items:center;color:var(--ink-2);font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.cardhead .no{font-family:var(--mono)}
+.cardhead .chtag{border:1px solid var(--line);border-radius:99px;padding:0 9px;font-size:12px;direction:ltr}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.prow:first-of-type{border-top:0}
+.prow .plabel{font-size:13px;color:var(--ink-2);font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prow .ans{font-weight:600;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere;white-space:pre-line}
+.rrow,.prow{direction:ltr}
+.rrow .plabel,.prow .plabel{direction:ltr}
+.elab.en{direction:ltr}
+.editform textarea[name^="a"]{min-height:46px}
+.srcnote{color:var(--ink-2);font-size:13px}
+.editform{display:grid;gap:10px;margin-top:6px}
+.editform .elab{display:grid;gap:4px;font-size:13px;color:var(--ink-2);font-weight:600}
+.editform .elab span{display:flex;align-items:center;gap:6px}
+.editform input[type=text],.editform textarea,.backup textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+.editform textarea{min-height:68px;resize:vertical}
+.editform input:focus,.editform textarea:focus,.backup textarea:focus{border-color:var(--acc);outline:3px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.badge-ed{font-size:12px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:0 8px;font-weight:600}
+.linkbtn{border:0;background:none;color:var(--acc);padding:4px 6px;font-weight:600;text-decoration:underline;min-height:32px}
+.rev .rhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edit-row{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:60;font-size:15px;max-width:calc(100vw - 32px);text-align:center}
+.toast[hidden]{display:none}
+.browse .summary,.browse .filters,.browse .marks{display:none}
+.browse .cards{margin-top:18px}
+.backup summary{cursor:pointer;font-weight:600}
+.backup textarea{direction:ltr;min-height:90px;margin:10px 0;font:13px/1.4 var(--mono)}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(8,6,14,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+@media (max-width:620px){
+  .card{grid-template-columns:1fr}
+  .thumb{aspect-ratio:16/10}
+  .panel,.summary{padding:16px}
+  .chaps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+
+<div id="app" dir="rtl" lang="ar">
+<div class="wrap">
+
+  <!-- ========== setup ========== -->
+  <section id="setup">
+    <p class="eyebrow">Anatomy practical · spot exam</p>
+    <h1>امتحان سبوت أناتومي</h1>
+    <p class="lead">اختار الشباتر اللي عايز تتمتحن فيها. كل صورة بتظهر لوقت قصير وانت بتكتب إجاباتك على ورقتك بإيدك زي الامتحان، بنفس ترتيب الأسئلة الفرعية اللي بتظهر تحت الصورة. وبعدها بتظهر الإجابة الصح علشان تصحح اللي كتبته. الترتيب متلخبط في كل مرة.</p>
+
+    <div class="panel">
+      <fieldset class="field">
+        <div class="chead">
+          <legend class="lab">الشباتر</legend>
+          <div class="actions">
+            <button class="btn small" id="chAll" type="button">اختار الكل</button>
+            <button class="btn small" id="chNone" type="button">الغي الكل</button>
+          </div>
+        </div>
+        <div id="chapList"></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>نوع الأسئلة</legend>
+        <div class="seg" id="srcSeg">
+          <input type="checkbox" id="srcO" checked><label for="srcO">Old Exams · امتحانات سابقة</label>
+          <input type="checkbox" id="srcT" checked><label for="srcT">Training · تدريب</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>وقت كل صورة</legend>
+        <div class="seg" id="secSeg">
+          <input type="radio" name="sec" id="sec10" value="10"><label for="sec10">10 ثواني</label>
+          <input type="radio" name="sec" id="sec15" value="15" checked><label for="sec15">15 ثانية</label>
+          <input type="radio" name="sec" id="sec20" value="20"><label for="sec20">20 ثانية</label>
+          <input type="radio" name="sec" id="sec30" value="30"><label for="sec30">30 ثانية</label>
+        </div>
+        <p class="meta" style="margin-top:8px">الصور اللي فيها أكتر من إجابة بتاخد 5 ثواني زيادة لكل إجابة إضافية (بحد أقصى 15)، والأسئلة اللي إجابتها قايمة طويلة (زي محتويات المثلث الخلفي) بتاخد وقت إضافي.</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>الإجابة الصح بتظهر امتى؟</legend>
+        <div class="seg" id="revSeg">
+          <input type="radio" name="rev" id="revManual" value="manual" checked><label for="revManual">بعد كل صورة، وأنا اللي أدوس التالي</label>
+          <input type="radio" name="rev" id="revAuto" value="auto"><label for="revAuto">بعد كل صورة، وتتغير لوحدها بعد 8 ثواني</label>
+          <input type="radio" name="rev" id="revEnd" value="end"><label for="revEnd">في الآخر بس</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>عدد الصور</legend>
+        <div class="seg" id="cntSeg">
+          <input type="radio" name="cnt" id="cnt10" value="10"><label for="cnt10">10</label>
+          <input type="radio" name="cnt" id="cnt20" value="20" checked><label for="cnt20">20</label>
+          <input type="radio" name="cnt" id="cnt40" value="40"><label for="cnt40">40</label>
+          <input type="radio" name="cnt" id="cntAll" value="all"><label for="cntAll" id="cntAllLab">كل الصور</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <div class="edit-row">
+          <div><div class="lab">الإجابات</div><p class="meta" id="editCount"></p></div>
+          <button class="btn" id="browseBtn" type="button">اتصفح الصور وعدّل الإجابات</button>
+        </div>
+        <details class="backup" style="margin-top:12px">
+          <summary>نسخة احتياطية من تعديلاتي</summary>
+          <p class="meta" style="margin-top:8px">التعديلات بتتحفظ في المتصفح ده بس. اضغط "اعرض / انسخ"، واحفظ النص عندك. ولو فتحت الصفحة من جهاز تاني الصق النص هنا واضغط استيراد.</p>
+          <textarea id="bkTxt" rows="4" spellcheck="false" placeholder="{}"></textarea>
+          <div class="actions"><button class="btn small" id="bkExport" type="button">اعرض / انسخ تعديلاتي</button><button class="btn small" id="bkImport" type="button">استيراد</button></div>
+        </details>
+      </div>
+
+      <label class="check"><input type="checkbox" id="soundChk"><span>صوت تنبيه بسيط عند تغيير الصورة</span></label>
+
+      <div class="setup-foot">
+        <p class="meta" id="estimate"></p>
+        <button class="btn primary big" id="startBtn" type="button">ابدأ الامتحان</button>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:14px">الصور والأسئلة والإجابات كلها من ملف <bdi dir="ltr">Practical Anatomy Questions (Dr Shadow)</bdi>. الأسهم والدواير الحمرا اللي عليها أرقام جزء من السؤال، يعني <bdi dir="ltr">Identify 1</bdi> هو السهم اللي عليه رقم 1. قسم <bdi dir="ltr">Old Exams</bdi> هو الأسئلة اللي جت في امتحانات سابقة، وقسم <bdi dir="ltr">Training</bdi> تدريب إضافي.</p>
+  </section>
+
+  <!-- ========== exam ========== -->
+  <section id="exam" hidden>
+    <div class="topbar">
+      <div class="count"><span id="countNow">سبوت 1 / 40</span></div>
+      <div class="actions">
+        <button class="btn" id="pauseBtn" type="button">إيقاف مؤقت</button>
+        <button class="btn" id="quitBtn" type="button">إنهاء الامتحان</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="clock" id="clock" aria-live="off">15</div>
+      <img id="spotImg" alt="" draggable="false">
+      <div class="veil" id="veil"><span class="big" id="veilBig"></span><span class="msg" id="veilMsg"></span><span class="sub" id="veilSub"></span></div>
+    </div>
+    <div class="below" id="below"></div>
+    <div class="hint">
+      <span id="hintTxt"></span>
+      <button class="btn" id="nextBtn" type="button">خلّصت ←</button>
+    </div>
+  </section>
+
+  <!-- ========== review ========== -->
+  <section id="review" hidden>
+    <div class="topbar"><p class="eyebrow" id="revEyebrow">النتيجة</p><button class="btn" id="backBtn" type="button" hidden>← رجوع للإعدادات</button></div>
+    <h1 style="margin-bottom:18px" id="revTitle">راجع إجاباتك</h1>
+    <div class="summary">
+      <div class="score"><b id="scoreNum">0 / 0</b><span id="scorePct"></span></div>
+      <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+      <div class="topics" id="topics"></div>
+      <p class="meta" id="reviewMeta">علّم كل إجابة ✓ لو كتبتها صح أو ✗ لو غلط. الأرقام (#) بنفس ترتيب الأسئلة اللي كتبتها على ورقتك.</p>
+      <div class="actions">
+        <button class="btn primary" id="againBtn" type="button">امتحان جديد</button>
+        <button class="btn" id="wrongBtn" type="button">امتحان من الغلط بس</button>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="فلتر">
+      <button class="btn" id="fAll" type="button" aria-pressed="true">الكل</button>
+      <button class="btn" id="fWrong" type="button" aria-pressed="false">الغلط بس</button>
+      <button class="btn" id="fOpen" type="button" aria-pressed="false">لسه متصححش</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="lightbox" id="lightbox" hidden><img id="lightImg" alt=""></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var CHAPTERS=[{"id": "sk", "en": "Skull", "ar": "الجمجمة", "p": [1, 8]}, {"id": "th", "en": "Thoracic cage & vertebrae", "ar": "القفص الصدري والفقرات", "p": [9, 16]}, {"id": "ul", "en": "Upper Limb", "ar": "الطرف العلوي", "p": [17, 22]}, {"id": "ll", "en": "Lower Limb", "ar": "الطرف السفلي", "p": [23, 27]}, {"id": "fs", "en": "Face & Scalp", "ar": "الوجه وفروة الرأس", "p": [28, 37]}, {"id": "nk", "en": "Neck", "ar": "الرقبة", "p": [38, 42]}];
+var TOPICS={"sk-mand": "Mandible", "sk-bones": "Skull bones & foramina", "sk-suture": "Sutures & landmarks", "th-sternum": "Sternum & ribs", "th-vert": "Vertebrae", "ul-humerus": "Humerus", "ul-radulna": "Radius & ulna", "ul-clavscap": "Clavicle & scapula", "ul-hand": "Hand bones", "ll-hip": "Hip bone", "ll-femur": "Femur", "ll-tibfib": "Tibia & fibula", "fs-muscle": "Scalp & facial muscles", "fs-artery": "Arteries of face & scalp", "fs-vein": "Veins of face & scalp", "fs-nerve": "Facial nerve", "nk-muscle": "Neck muscles", "nk-vessel": "Neck vessels", "nk-post": "Posterior triangle"};
+var QNOTE="";
+var ITEMS=[{"id":"sk01","s":1,"o":1,"ch":["sk"],"t":"sk-mand","parts":[{"label":"A · Identify","ans":"Head of mandible"},{"label":"B · Mention name of the joint","ans":"Temporomandibular joint"}]},{"id":"sk02","s":2,"o":1,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify","ans":"Frontal bone"},{"label":"B · Mention type of the bone","ans":"Pneumatic bone"}]},{"id":"sk03","s":3,"o":1,"ch":["sk"],"t":"sk-suture","parts":[{"label":"A · Identify","ans":"Sagittal suture"},{"label":"B · Mention type of the joint","ans":"Fibrous joint (suture)"}]},{"id":"sk04","s":4,"o":1,"ch":["sk"],"t":"sk-suture","parts":[{"label":"A · Identify 1","ans":"Occipital bone"},{"label":"B · Identify 2","ans":"Lambdoid suture"},{"label":"C · Mention type of the joint","ans":"Fibrous joint (suture)"}]},{"id":"sk05","s":5,"o":1,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify 1","ans":"Foramen magnum"},{"label":"B · Identify 2","ans":"Mastoid process"}]},{"id":"sk06","s":6,"o":1,"ch":["sk"],"t":"sk-mand","parts":[{"label":"A · Identify","ans":"Ramus of mandible"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"sk07","s":7,"o":1,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify","ans":"Maxilla"},{"label":"B · Mention type of the bone","ans":"Pneumatic bone"}]},{"id":"sk08","s":8,"o":0,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify 1","ans":"Zygomatic bone"},{"label":"B · Mention type of the bone","ans":"Irregular bone"},{"label":"C · Identify 2","ans":"Orbit"}]},{"id":"sk09","s":9,"o":0,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify 1","ans":"Foramen lacerum"},{"label":"B · Identify 2","ans":"Foramen spinosum"},{"label":"C · Identify 3","ans":"Foramen ovale"}]},{"id":"sk10","s":10,"o":0,"ch":["sk"],"t":"sk-suture","parts":[{"label":"A · Identify","ans":"Lambda"}]},{"id":"sk11","s":11,"o":0,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify","ans":"Zygomatic arch"}]},{"id":"sk12","s":12,"o":0,"ch":["sk"],"t":"sk-suture","parts":[{"label":"A · Identify 1","ans":"Coronal suture"},{"label":"B · Mention type of the joint","ans":"Fibrous joint (suture)"},{"label":"C · Identify 2","ans":"Bregma"}]},{"id":"sk13","s":13,"o":0,"ch":["sk"],"t":"sk-bones","parts":[{"label":"A · Identify 1","ans":"Hard palate"},{"label":"B · Identify 2","ans":"Mandibular fossa"},{"label":"C · Identify 3","ans":"Zygomatic arch"},{"label":"D · Identify 4","ans":"Occipital condyle"},{"label":"E · Mention name of the joint","ans":"Atlanto-occipital joint"}]},{"id":"sk14","s":14,"o":0,"ch":["sk"],"t":"sk-mand","parts":[{"label":"A · Identify","ans":"Mental foramen"}]},{"id":"th01","s":1,"o":1,"ch":["th"],"t":"th-sternum","parts":[{"label":"A · Identify","ans":"Manubrium sterni"},{"label":"B · Mention type of the bone","ans":"Flat bone"}]},{"id":"th02","s":2,"o":1,"ch":["th"],"t":"th-sternum","parts":[{"label":"A · Identify","ans":"Shaft of rib"},{"label":"B · Mention type of the bone","ans":"Flat bone"}]},{"id":"th03","s":3,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Sacrum"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th04","s":4,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Body of lumbar vertebra"},{"label":"B · Mention type of the bone","ans":"Irregular bone"},{"label":"C · Mention name & type of the joint","ans":"Intervertebral joint (secondary cartilaginous joint)"}]},{"id":"th05","s":5,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Spine of thoracic vertebra"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th06","s":6,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Transverse foramen of typical cervical vertebra"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th07","s":7,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Bifid spine of typical cervical vertebra"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th08","s":8,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Transverse foramen of atlas (first cervical vertebra)"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th09","s":9,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Anterior arch of atlas (first cervical vertebra)"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th10","s":10,"o":1,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Dens of axis (second cervical vertebra)"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th11","s":11,"o":0,"ch":["th"],"t":"th-sternum","parts":[{"label":"A · Identify 1","ans":"Body of sternum"},{"label":"B · Mention type of the bone","ans":"Flat bone"},{"label":"C · Identify 2","ans":"Manubriosternal joint"},{"label":"D · Mention type of the joint","ans":"Secondary cartilaginous joint"}]},{"id":"th12","s":12,"o":0,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify 1","ans":"Vertebral foramen of lumbar vertebra"},{"label":"B · Identify 2","ans":"Transverse process of lumbar vertebra"},{"label":"C · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th13","s":13,"o":0,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Inferior articular facet of atlas"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th14","s":14,"o":0,"ch":["th"],"t":"th-vert","parts":[{"label":"A · Identify","ans":"Superior articular facet of axis"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"th15","s":15,"o":0,"ch":["th"],"t":"th-sternum","parts":[{"label":"A · Identify 1","ans":"Head of rib"},{"label":"B · Mention name of the joint","ans":"Costovertebral joint"},{"label":"C · Identify 2","ans":"Tubercle of rib"},{"label":"D · Mention name of the joint","ans":"Costotransverse joint"}]},{"id":"ul01","s":1,"o":1,"ch":["ul"],"t":"ul-radulna","parts":[{"label":"A · Identify","ans":"Shaft of ulna"},{"label":"B · Mention type of the bone","ans":"Long bone"}]},{"id":"ul02","s":2,"o":1,"ch":["ul"],"t":"ul-humerus","parts":[{"label":"A · Identify","ans":"Head of humerus"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Shoulder joint (synovial, ball & socket)"}]},{"id":"ul03","s":3,"o":1,"ch":["ul"],"t":"ul-radulna","parts":[{"label":"A · Identify","ans":"Lower end of radius"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Wrist joint (synovial, ellipsoid)"}]},{"id":"ul04","s":4,"o":1,"ch":["ul"],"t":"ul-clavscap","parts":[{"label":"A · Identify","ans":"Shaft of clavicle"},{"label":"B · Mention type of the bone","ans":"Long bone"}]},{"id":"ul05","s":5,"o":1,"ch":["ul"],"t":"ul-clavscap","parts":[{"label":"A · Identify","ans":"Spine of scapula"},{"label":"B · Mention type of the bone","ans":"Flat bone"}]},{"id":"ul06","s":6,"o":0,"ch":["ul"],"t":"ul-humerus","parts":[{"label":"A · Identify","ans":"Lower end of humerus"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Elbow joint (synovial, hinge)"}]},{"id":"ul07","s":7,"o":0,"ch":["ul"],"t":"ul-radulna","parts":[{"label":"A · Identify","ans":"Lower end of ulna"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Inferior radio-ulnar joint (synovial, pivot)"}]},{"id":"ul08","s":8,"o":0,"ch":["ul"],"t":"ul-radulna","parts":[{"label":"A · Identify","ans":"Upper end of radius"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Superior radio-ulnar joint (synovial, pivot)"}]},{"id":"ul09","s":9,"o":0,"ch":["ul"],"t":"ul-hand","parts":[{"label":"A · Identify","ans":"Carpal bones"},{"label":"B · Mention type of the bones","ans":"Short bones"}]},{"id":"ul10","s":10,"o":0,"ch":["ul"],"t":"ul-clavscap","parts":[{"label":"A · Identify","ans":"Lateral end of clavicle"},{"label":"B · Mention type of the bone","ans":"Long bone"}]},{"id":"ul11","s":11,"o":0,"ch":["ul"],"t":"ul-clavscap","parts":[{"label":"A · Identify 1","ans":"Glenoid cavity"},{"label":"B · Mention name & type of the joint","ans":"Shoulder joint (synovial, ball & socket)"},{"label":"C · Identify 2","ans":"Acromion process"}]},{"id":"ll01","s":1,"o":1,"ch":["ll"],"t":"ll-hip","parts":[{"label":"A · Identify","ans":"Ilium"},{"label":"B · Mention type of the bone","ans":"Irregular bone"}]},{"id":"ll02","s":2,"o":1,"ch":["ll"],"t":"ll-femur","parts":[{"label":"A · Identify","ans":"Upper end of femur"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Hip joint (synovial, ball & socket)"}]},{"id":"ll03","s":3,"o":1,"ch":["ll"],"t":"ll-tibfib","parts":[{"label":"A · Identify","ans":"Shaft of tibia"},{"label":"B · Mention type of the bone","ans":"Long bone"}]},{"id":"ll04","s":4,"o":0,"ch":["ll"],"t":"ll-hip","parts":[{"label":"A · Identify","ans":"Pubis"},{"label":"B · Mention type of the bone","ans":"Irregular bone"},{"label":"C · Mention name & type of the joint","ans":"Symphysis pubis (secondary cartilaginous)"}]},{"id":"ll05","s":5,"o":0,"ch":["ll"],"t":"ll-femur","parts":[{"label":"A · Identify","ans":"Lower end of femur"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Knee joint (synovial, hinge)"}]},{"id":"ll06","s":6,"o":0,"ch":["ll"],"t":"ll-tibfib","parts":[{"label":"A · Identify","ans":"Lower end of tibia"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Ankle joint (synovial, hinge)"}]},{"id":"ll07","s":7,"o":0,"ch":["ll"],"t":"ll-tibfib","parts":[{"label":"A · Identify","ans":"Lower end of tibia"},{"label":"B · Mention type of the bone","ans":"Long bone"},{"label":"C · Mention name & type of the joint","ans":"Inferior tibiofibular joint (fibrous, syndesmosis)"}]},{"id":"ll08","s":8,"o":0,"ch":["ll"],"t":"ll-tibfib","parts":[{"label":"A · Identify","ans":"Shaft of fibula"},{"label":"B · Mention type of the bone","ans":"Long bone"}]},{"id":"fs01","s":1,"o":1,"ch":["fs"],"t":"fs-muscle","parts":[{"label":"A · Identify","ans":"Frontal belly of occipitofrontalis"},{"label":"B · Mention its nerve supply","ans":"Facial nerve (temporal branch)"}]},{"id":"fs02","s":2,"o":1,"ch":["fs"],"t":"fs-muscle","parts":[{"label":"A · Identify","ans":"Occipital belly of occipitofrontalis"},{"label":"B · Mention its nerve supply","ans":"Facial nerve (posterior auricular branch)"}]},{"id":"fs03","s":3,"o":1,"ch":["fs"],"t":"fs-muscle","parts":[{"label":"A · Identify","ans":"Epicranial aponeurosis"},{"label":"B · Mention arterial supply of the scalp","ans":"Supratrochlear, supraorbital, sup. temporal, post. auricular, occipital"}],"x":10},{"id":"fs04","s":4,"o":1,"ch":["fs"],"t":"fs-muscle","parts":[{"label":"A · Identify","ans":"Orbicularis oculi muscle"},{"label":"B · Mention its action","ans":"Closes the eyelids & drainage of lacrimal fluids"}],"x":5},{"id":"fs05","s":5,"o":1,"ch":["fs"],"t":"fs-muscle","parts":[{"label":"A · Identify","ans":"Orbicularis oris muscle"},{"label":"B · Mention its nerve supply","ans":"Facial nerve (buccal & marginal mandibular branches)"}]},{"id":"fs06","s":6,"o":1,"ch":["fs"],"t":"fs-muscle","parts":[{"label":"A · Identify","ans":"Buccinator"},{"label":"B · Mention its origin","ans":"Mandible & maxilla opposite to 3 molar teeth & pterygomandibular raphe"}],"x":5},{"id":"fs07","s":7,"o":1,"ch":["fs"],"t":"fs-vein","parts":[{"label":"A · Identify","ans":"Internal jugular vein (IJV)"}]},{"id":"fs08","s":8,"o":1,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"External carotid artery"},{"label":"B · Mention arterial supply of the face","ans":"Facial (main), superficial temporal, maxillary & ophthalmic aa."}],"x":10},{"id":"fs09","s":9,"o":1,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Facial artery"},{"label":"B · Mention its branches","ans":"Inferior labial, superior labial, lateral nasal, angular"}],"x":5},{"id":"fs10","s":10,"o":1,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Superficial temporal artery"}]},{"id":"fs11","s":11,"o":1,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Posterior auricular artery"}]},{"id":"fs12","s":12,"o":1,"ch":["fs"],"t":"fs-vein","parts":[{"label":"A · Identify","ans":"Anterior facial vein"},{"label":"B · This vein is formed by the union of which veins?","ans":"Supraorbital & supratrochlear veins"}],"x":5},{"id":"fs13","s":13,"o":1,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Supratrochlear artery"}]},{"id":"fs14","s":14,"o":1,"ch":["fs"],"t":"fs-nerve","parts":[{"label":"A · Identify","ans":"Facial nerve"},{"label":"B · Mention its branches","ans":"Temporal, zygomatic, buccal, marginal mandibular & cervical"}],"x":5},{"id":"fs15","s":15,"o":0,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Internal carotid artery"},{"label":"B · Mention its origin","ans":"Common carotid artery"}]},{"id":"fs16","s":16,"o":0,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Common carotid artery"},{"label":"B · Mention its two branches","ans":"External & internal carotid arteries"}]},{"id":"fs17","s":17,"o":0,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify 1","ans":"Lateral nasal artery"},{"label":"B · Identify 2","ans":"Angular artery"}]},{"id":"fs18","s":18,"o":0,"ch":["fs"],"t":"fs-artery","parts":[{"label":"A · Identify","ans":"Occipital artery"}]},{"id":"fs19","s":19,"o":0,"ch":["fs"],"t":"fs-vein","parts":[{"label":"A · Identify","ans":"Supraorbital vein"}]},{"id":"fs20","s":20,"o":0,"ch":["fs"],"t":"fs-nerve","parts":[{"label":"A · Identify 1","ans":"Cervical branch"},{"label":"B · Identify 2","ans":"Temporal branch"},{"label":"C · Identify 3","ans":"Auriculotemporal nerve"}]},{"id":"nk01","s":1,"o":1,"ch":["nk"],"t":"nk-muscle","parts":[{"label":"A · Identify","ans":"Sternomastoid muscle"},{"label":"B · Mention its nerve supply","ans":"Spinal part of accessory n. (motor) & ventral rami of C2, C3 (sensory)"}],"x":5},{"id":"nk02","s":2,"o":1,"ch":["nk"],"t":"nk-vessel","parts":[{"label":"A · Identify 1","ans":"External jugular vein"},{"label":"B · Identify 2","ans":"Subclavian vein"}]},{"id":"nk03","s":3,"o":1,"ch":["nk"],"t":"nk-post","parts":[{"label":"A · Identify 1","ans":"Inferior belly of omohyoid"},{"label":"B · Discuss the divisions of the posterior triangle","ans":"It divides the posterior triangle into: occipital triangle (above) & supraclavicular (subclavian) triangle (below)"}],"x":10},{"id":"nk04","s":4,"o":1,"ch":["nk"],"t":"nk-post","parts":[{"label":"A · Identify 1","ans":"Subclavian artery"},{"label":"B · Identify 2","ans":"Brachial plexus"},{"label":"C · Mention the contents of the posterior triangle","ans":"Nerves: spinal part of accessory n., brachial plexus, cervical plexus\nVessels: subclavian a., subclavian v.\nMuscle: inferior belly of omohyoid\nLymph nodes: deep cervical"}],"x":20},{"id":"nk05","s":5,"o":0,"ch":["nk"],"t":"nk-post","parts":[{"label":"A · Identify 1","ans":"Levator scapulae"},{"label":"B · Identify 2","ans":"Splenius capitis"},{"label":"C · Mention the muscles that form the floor of the posterior triangle of the neck","ans":"Semispinalis capitis, splenius capitis, levator scapulae, scalenus anterior, scalenus medius"}],"x":10},{"id":"nk06","s":6,"o":0,"ch":["nk"],"t":"nk-post","parts":[{"label":"A · Identify 1","ans":"Trapezius"},{"label":"B · Identify 2","ans":"Semispinalis capitis"},{"label":"C · Mention the contents of the carotid sheath","ans":"Common carotid a., internal carotid a., internal jugular v., vagus n., deep cervical lymph nodes"}],"x":10},{"id":"nk07","s":7,"o":0,"ch":["nk"],"t":"nk-muscle","parts":[{"label":"A · Identify 1","ans":"Scalenus medius"},{"label":"B · Identify 2","ans":"Scalenus posterior"}]},{"id":"nk08","s":8,"o":0,"ch":["nk"],"t":"nk-muscle","parts":[{"label":"A · Identify 1","ans":"Superior belly of omohyoid"},{"label":"B · Identify 2","ans":"Thyrohyoid"}]},{"id":"nk09","s":9,"o":0,"ch":["nk"],"t":"nk-muscle","parts":[{"label":"A · Identify 1","ans":"Anterior belly of digastric"},{"label":"B · Identify 2","ans":"Mylohyoid"}]}];
+
+
+/* ------------------------------------------------------------ helpers */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+/* shuffled order where two images of the same topic rarely follow each other */
+function arrange(list){
+  var pool=shuffle(list.slice()),out=[];
+  while(pool.length){
+    var last=out.length?out[out.length-1].t:null,counts={},cand;
+    pool.forEach(function(x){counts[x.t]=(counts[x.t]||0)+1});
+    var dom=null;Object.keys(counts).forEach(function(k){if(counts[k]*2>=pool.length&&counts[k]>1)dom=k});
+    if(dom&&dom!==last){cand=pool.filter(function(x){return x.t===dom})}
+    else{cand=pool.filter(function(x){return x.t!==last});if(!cand.length)cand=pool}
+    var pick=cand[Math.floor(Math.random()*cand.length)];
+    out.push(pick);pool.splice(pool.indexOf(pick),1);
+  }
+  return out;
+}
+function secsFor(item,base){return base+Math.min(15,5*(item.parts.length-1))+(item.x||0)}
+function show(name){["setup","exam","review"].forEach(function(n){$(n).hidden=(n!==name)});window.scrollTo(0,0)}
+function store(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function chName(id){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===id)return CHAPTERS[i].en;return id}
+
+/* ------------------------------------------------------------ edits (saved in this browser) */
+var ORIG={},BYID={},EDITS={},toastT=null;
+ITEMS.forEach(function(it){BYID[it.id]=it;ORIG[it.id]={a:it.parts.map(function(p){return p.ans}),u:it.parts.map(function(p){return !!p.unsure}),n:it.note||""}});
+try{EDITS=JSON.parse(read("an-edits")||"{}")||{}}catch(e){EDITS={}}
+function applyEdit(it){
+  var o=ORIG[it.id],e=EDITS[it.id];
+  it.parts.forEach(function(p,k){p.ans=o.a[k];p.unsure=o.u[k]});
+  it.note=o.n;it.edited=false;
+  if(!e)return;
+  if(e.a)e.a.forEach(function(v,k){
+    if(it.parts[k]&&typeof v==="string"&&v.trim()){it.parts[k].ans=v.trim();if(v.trim()!==o.a[k])it.parts[k].unsure=false}
+  });
+  if(typeof e.n==="string")it.note=e.n;
+  it.edited=true;
+}
+ITEMS.forEach(applyEdit);
+function toast(msg){var t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
+function updateEditCount(){
+  var n=Object.keys(EDITS).length;
+  $("editCount").textContent=n?"عدّلت إجابات "+n+(n===1?" صورة":(n<=10?" صور":" صورة")):"لسه مفيش تعديلات. لو لقيت إجابة غلط تقدر تعدّلها هنا أو وقت الامتحان.";
+}
+function persistEdits(){
+  var ok=store("an-edits",JSON.stringify(EDITS));
+  toast(ok?"اتحفظ ✓":"المتصفح مش بيسمح بالحفظ، التعديل شغال لحد ما تقفل الصفحة");
+  updateEditCount();
+}
+function saveEdit(id,answers,note){
+  var o=ORIG[id],same=true;
+  answers=answers.map(function(a,k){a=a.trim();return a||o.a[k]});
+  answers.forEach(function(a,k){if(a!==o.a[k])same=false});
+  note=note.trim();
+  if(note!==o.n)same=false;
+  if(same)delete EDITS[id];else EDITS[id]={a:answers,n:note};
+  applyEdit(BYID[id]);persistEdits();
+}
+function resetEdit(id){delete EDITS[id];applyEdit(BYID[id]);persistEdits()}
+function dotHtml(p){return p.c?'<span class="dot" style="background:'+p.c+'"></span>':""}
+function editFormHtml(it){
+  var h='<form class="editform" data-id="'+it.id+'" novalidate>';
+  it.parts.forEach(function(p,k){
+    h+='<label class="elab en"><span>'+dotHtml(p)+esc(p.label||"الإجابة")+'</span><textarea dir="auto" name="a'+k+'" rows="'+((p.ans.length>70||p.ans.indexOf("\n")>-1)?3:1)+'" autocomplete="off" spellcheck="false">'+esc(p.ans)+'</textarea></label>';
+  });
+  h+='<label class="elab"><span>ملاحظة (اختياري)</span><textarea name="n" dir="auto" rows="2">'+esc(it.note||"")+'</textarea></label>';
+  h+='<div class="edit-row"><div class="actions"><button class="btn primary small" type="submit">حفظ</button><button class="btn small" type="button" data-act="cancel">إلغاء</button></div>';
+  if(it.edited)h+='<button class="linkbtn" type="button" data-act="reset">رجّع الإجابة الأصلية</button>';
+  return h+'</div></form>';
+}
+function readForm(form){
+  var a=[],k=0,el;
+  while((el=form.elements["a"+k])){a.push(el.value);k++}
+  return {a:a,n:form.elements["n"].value};
+}
+updateEditCount();
+$("bkExport").addEventListener("click",function(){
+  var txt=JSON.stringify(EDITS),ta=$("bkTxt");
+  ta.value=txt;ta.focus();ta.select();
+  try{navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ ✓")},function(){toast("انسخ النص يدوي")})}catch(e){toast("انسخ النص يدوي")}
+});
+$("bkImport").addEventListener("click",function(){
+  var obj;
+  try{obj=JSON.parse($("bkTxt").value)}catch(e){toast("النص مش مظبوط");return}
+  var n=0;
+  if(obj&&typeof obj==="object")Object.keys(obj).forEach(function(id){
+    var v=obj[id],it=BYID[id];
+    if(!it||!v||!Array.isArray(v.a)||v.a.length!==it.parts.length)return;
+    if(!v.a.every(function(x){return typeof x==="string"}))return;
+    EDITS[id]={a:v.a,n:typeof v.n==="string"?v.n:""};applyEdit(it);n++;
+  });
+  if(n){persistEdits();toast("اتستورد "+n+" تعديل ✓")}else toast("مفيش تعديلات صالحة في النص");
+});
+
+/* ------------------------------------------------------------ audio */
+var actx=null;
+function beep(freq,dur){
+  if(!$("soundChk").checked)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.frequency.value=freq;o.type="sine";g.gain.value=.06;
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+
+/* ------------------------------------------------------------ setup */
+(function buildChapters(){
+  var html='<div class="chaps">';
+  CHAPTERS.forEach(function(c){
+    html+='<label class="chap"><input type="checkbox" id="ch-'+c.id+'" checked><span class="box" aria-hidden="true"></span>'
+      +'<span class="ctext"><b>'+esc(c.en)+'</b><small>'+esc(c.ar)+' · صفحة <bdi dir="ltr">'+c.p[0]+'–'+c.p[1]+'</bdi></small></span><span class="cnum" id="cn-'+c.id+'">0</span></label>';
+  });
+  $("chapList").innerHTML=html+'</div>';
+})();
+function chosen(){return CHAPTERS.filter(function(c){return $("ch-"+c.id).checked}).map(function(c){return c.id})}
+function srcOk(it){return it.o?$("srcO").checked:$("srcT").checked}
+function pool(){var sel=chosen();return ITEMS.filter(function(it){return srcOk(it)&&it.ch.some(function(c){return sel.indexOf(c)>-1})})}
+function settings(){
+  var c=document.querySelector('input[name="cnt"]:checked').value,p=pool();
+  return {sec:+document.querySelector('input[name="sec"]:checked').value,
+          rev:document.querySelector('input[name="rev"]:checked').value,
+          count:c==="all"?p.length:Math.min(+c,p.length),pool:p};
+}
+function refresh(){
+  CHAPTERS.forEach(function(c){$("cn-"+c.id).textContent=ITEMS.filter(function(it){return srcOk(it)&&it.ch.indexOf(c.id)>-1}).length});
+  var p=pool(),n=p.length;
+  ["10","20","40"].forEach(function(v){var el=$("cnt"+v);el.disabled=(+v>n)});
+  $("cntAllLab").textContent="كل الصور ("+n+")";
+  var cur=document.querySelector('input[name="cnt"]:checked');
+  if(cur&&cur.disabled)$("cntAll").checked=true;
+  $("startBtn").disabled=(n===0);
+  if(!n){$("estimate").textContent="اختار شابتر ونوع أسئلة على الأقل";return}
+  var s=settings(),parts=0;p.forEach(function(it){parts+=Math.min(15,5*(it.parts.length-1))+(it.x||0)});
+  var extra=parts/n,gap=s.rev==="auto"?8.5:(s.rev==="manual"?7:1.2);
+  var secs=s.count*(s.sec+extra+gap)+3;
+  var mn=Math.max(1,Math.round(secs/60)),mt=mn===1?"دقيقة":(mn===2?"دقيقتين":(mn<=10?mn+" دقايق":mn+" دقيقة"));
+  $("estimate").textContent="حوالي "+mt+" لـ "+s.count+" صورة"+(s.rev==="manual"?" (حسب سرعتك في التصحيح)":"");
+}
+(function restore(){
+  var s=read("an-sec"),c=read("an-cnt"),r=read("an-rev"),snd=read("an-snd"),ch=read("an-ch"),src=read("an-src");
+  if(s&&$("sec"+s))$("sec"+s).checked=true;
+  if(c){var el=c==="all"?$("cntAll"):$("cnt"+c);if(el)el.checked=true}
+  if(r==="manual"||r==="auto"||r==="end")$("rev"+r.charAt(0).toUpperCase()+r.slice(1)).checked=true;
+  if(snd==="1")$("soundChk").checked=true;
+  if(src!==null){$("srcO").checked=src.indexOf("o")>-1;$("srcT").checked=src.indexOf("t")>-1}
+  if(ch!==null){var set=ch.split(",");CHAPTERS.forEach(function(x){$("ch-"+x.id).checked=set.indexOf(x.id)>-1})}
+})();
+document.querySelectorAll('input[name="sec"],input[name="cnt"],input[name="rev"],#chapList input,#srcSeg input').forEach(function(el){el.addEventListener("change",refresh)});
+$("chAll").addEventListener("click",function(){CHAPTERS.forEach(function(c){$("ch-"+c.id).checked=true});refresh()});
+$("chNone").addEventListener("click",function(){CHAPTERS.forEach(function(c){$("ch-"+c.id).checked=false});refresh()});
+refresh();
+
+/* ------------------------------------------------------------ exam */
+var run=null;
+var spotImg=$("spotImg"),stage=$("stage"),veil=$("veil");
+function setVeil(big,msg,sub){$("veilBig").textContent=big||"";$("veilMsg").textContent=msg||"";$("veilSub").textContent=sub||"";veil.hidden=false}
+function preload(i){
+  for(var k=i;k<i+3&&k<run.order.length;k++){
+    if(!run.cache[k]){var im=new Image();im.src="Anatomy-Site/img/"+run.order[k].id+".jpg";run.cache[k]=im}
+  }
+}
+function clearTimers(){
+  if(!run)return;
+  clearInterval(run.tick);clearTimeout(run.to);run.tick=null;run.to=null;
+}
+function start(items){
+  var s=settings();
+  store("an-sec",String(s.sec));store("an-cnt",document.querySelector('input[name="cnt"]:checked').value);
+  store("an-rev",s.rev);store("an-snd",$("soundChk").checked?"1":"0");store("an-ch",chosen().join(","));store("an-src",($("srcO").checked?"o":"")+($("srcT").checked?"t":""));
+  run={order:items,i:-1,marks:items.map(function(it){return it.parts.map(function(){return null})}),base:s.sec,rev:s.rev,
+       cache:[],paused:false,phase:"idle",end:0,rem:0,dur:0,tick:null,to:null};
+  show("exam");
+  stage.classList.remove("warn","reveal");
+  spotImg.style.visibility="hidden";
+  $("clock").textContent=s.sec;
+  $("below").innerHTML="";
+  $("countNow").textContent="جهّز ورقتك";
+  $("pauseBtn").disabled=true;$("nextBtn").disabled=true;
+  $("hintTxt").textContent="";
+  preload(0);
+  countdown(3);
+}
+function countdown(n){
+  setVeil(String(n),"","جهّز ورقتك وقلمك. الصورة الأولى بعد ثواني");
+  beep(660,.12);
+  run.to=setTimeout(function(){if(n>1)countdown(n-1);else nextSpot()},900);
+}
+function nextSpot(){
+  run.i++;
+  if(run.i>=run.order.length){finish();return}
+  var it=run.order[run.i];
+  preload(run.i);
+  $("countNow").textContent="سبوت "+(run.i+1)+" / "+run.order.length;
+  buildPaper(it);
+  stage.classList.remove("warn","reveal");
+  spotImg.style.visibility="hidden";
+  $("nextBtn").textContent="خلّصت ←";
+  $("hintTxt").textContent="Space أو Enter لو خلصت بدري · Esc إيقاف مؤقت";
+  setVeil("","جاري التحميل…","");
+  var im=run.cache[run.i];
+  var go=function(){
+    if(!run||run.order[run.i]!==it)return;
+    spotImg.src=im.src;
+    var begin=function(){
+      if(!run||run.order[run.i]!==it)return;
+      spotImg.style.visibility="visible";veil.hidden=true;
+      run.phase="spot";run.dur=secsFor(it,run.base)*1000;run.end=Date.now()+run.dur;
+      $("pauseBtn").disabled=false;$("nextBtn").disabled=false;
+      beep(880,.12);
+      run.tick=setInterval(tick,100);tick();
+    };
+    if(spotImg.decode){spotImg.decode().then(begin,begin)}else{begin()}
+  };
+  if(im.complete&&im.naturalWidth)go();else{im.onload=go;im.onerror=go}
+}
+function tick(){
+  if(!run||run.paused||run.editing)return;
+  if(run.phase!=="spot"&&run.phase!=="reveal")return;
+  var rem=run.end-Date.now();
+  if(rem<=0){if(run.phase==="spot")endSpot();else advance();return}
+  $("barFill").style.transform="scaleX("+(rem/run.dur).toFixed(4)+")";
+  if(run.phase==="spot"){
+    var sec=Math.ceil(rem/1000);
+    if($("clock").textContent!==String(sec)){
+      $("clock").textContent=sec;
+      if(sec<=3)beep(520,.08);
+    }
+    stage.classList.toggle("warn",rem<=3000);
+  }
+}
+function endSpot(){
+  if(!run||run.phase!=="spot")return;
+  clearInterval(run.tick);run.tick=null;
+  beep(330,.2);
+  var last=run.i>=run.order.length-1;
+  if(run.rev==="end"){
+    run.phase="gap";
+    spotImg.style.visibility="hidden";
+    $("barFill").style.transform="scaleX(0)";$("clock").textContent="0";
+    $("pauseBtn").disabled=true;$("nextBtn").disabled=true;
+    setVeil("",last?"خلص الامتحان":"الصورة اللي بعدها…","");
+    run.to=setTimeout(nextSpot,last?900:1100);
+    return;
+  }
+  revealNow();
+}
+function revealNow(){
+  var it=run.order[run.i];
+  run.phase="reveal";
+  stage.classList.remove("warn");stage.classList.add("reveal");
+  $("clock").textContent="الإجابة";
+  buildReveal(it);
+  var last=run.i>=run.order.length-1;
+  $("nextBtn").disabled=false;
+  $("nextBtn").textContent=last?"إنهاء ← النتيجة":"الصورة اللي بعدها ←";
+  if(run.rev==="auto"){
+    run.dur=8000;run.end=Date.now()+run.dur;
+    $("hintTxt").textContent="1 = صح · 2 = غلط · الصورة اللي بعدها بعد 8 ثواني · Esc إيقاف مؤقت";
+    run.tick=setInterval(tick,100);tick();
+  }else{
+    $("barFill").style.transform="scaleX(1)";
+    $("hintTxt").textContent="علّم ✓ أو ✗ (أو اضغط 1 / 2) وبعدين Space أو Enter للي بعده";
+  }
+}
+function advance(){
+  if(!run||run.phase!=="reveal")return;
+  clearInterval(run.tick);run.tick=null;
+  var last=run.i>=run.order.length-1;
+  if(last){finish();return}
+  run.phase="gap";
+  nextSpot();
+}
+function buildPaper(it){
+  var multi=it.parts.length>1,n=run.i+1;
+  var h='<div class="paper"><div class="t">اكتب على ورقتك<span>#'+n+'</span></div>';
+  if(!multi&&!it.parts[0].label){h+='<ul><li>اسم الصورة / النسيج / التركيب</li></ul>'}
+  else{
+    h+='<ul>';
+    it.parts.forEach(function(p){h+='<li>'+dotHtml(p)+'<span>'+esc(p.label||"اسم الصورة")+'</span></li>'});
+    h+='</ul>';
+  }
+  $("below").innerHTML=h+'</div>';
+}
+function buildReveal(it){
+  var h='<div class="rev"><div class="rhead"><span>الإجابة الصح · قارنها بورقتك'+(it.edited?' <span class="badge-ed">معدّلة</span>':'')+'</span>'+(run.editing?'':'<button class="linkbtn" type="button" data-act="edit">عدّل الإجابة</button>')+'</div>';
+  if(run.editing){
+    $("below").innerHTML=h+editFormHtml(it)+'</div>';
+    var f=$("below").querySelector("textarea");if(f)f.focus();
+    return;
+  }
+  if(it.note)h+='<p class="note" style="border:0;padding-top:0;margin-top:4px">'+esc(it.note)+'</p>';
+  it.parts.forEach(function(p,pi){
+    var m=run.marks[run.i][pi];
+    h+='<div class="rrow"><div>'+(p.label?'<div class="plabel">'+dotHtml(p)+esc(p.label)+(p.unsure?' <span class="unsure">مش متأكد منها 100%</span>':'')+'</div>':(p.unsure?'<div class="plabel"><span class="unsure">مش متأكد منها 100%</span></div>':''))
+      +'<div class="ans">'+esc(p.ans)+'</div></div>'
+      +'<div class="marks"><button class="mark y" type="button" data-p="'+pi+'" data-v="1" aria-pressed="'+(m===true)+'" aria-label="صح">✓</button>'
+      +'<button class="mark n" type="button" data-p="'+pi+'" data-v="0" aria-pressed="'+(m===false)+'" aria-label="غلط">✗</button></div></div>';
+  });
+  if(it.inferred&&!it.edited)h+='<p class="note">'+esc(QNOTE)+'</p>';
+  $("below").innerHTML=h+'</div>';
+}
+function revEditEnd(){
+  run.editing=false;
+  if(run.rev==="auto")run.end=Date.now()+Math.max(run.editRem||0,5000);
+  $("nextBtn").disabled=false;
+  buildReveal(run.order[run.i]);
+}
+$("below").addEventListener("click",function(e){
+  if(!run||run.phase!=="reveal")return;
+  var a=e.target.closest("[data-act]");
+  if(a){
+    var it=run.order[run.i];
+    if(a.dataset.act==="edit"){run.editing=true;run.editRem=run.end-Date.now();$("nextBtn").disabled=true;buildReveal(it)}
+    else if(a.dataset.act==="cancel")revEditEnd();
+    else if(a.dataset.act==="reset"){resetEdit(it.id);revEditEnd()}
+    return;
+  }
+  var b=e.target.closest(".mark");if(!b)return;
+  setMark(+b.dataset.p,b.dataset.v==="1");
+});
+$("below").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!run||!run.editing)return;
+  var f=e.target,v=readForm(f);
+  saveEdit(f.dataset.id,v.a,v.n);revEditEnd();
+});
+function setMark(pi,val){
+  var cur=run.marks[run.i][pi];
+  run.marks[run.i][pi]=(cur===val)?null:val;
+  buildReveal(run.order[run.i]);
+}
+function markNext(val){
+  var m=run.marks[run.i];
+  for(var k=0;k<m.length;k++){if(m[k]===null){m[k]=val;buildReveal(run.order[run.i]);return}}
+}
+function pause(){
+  if(!run||(run.phase!=="spot"&&!(run.phase==="reveal"&&run.rev==="auto")))return;
+  if(!run.paused){
+    run.paused=true;run.rem=run.end-Date.now();
+    if(run.phase==="spot"){spotImg.style.visibility="hidden"}
+    setVeil("","متوقف مؤقتًا","اضغط استكمال أو Esc");
+    $("pauseBtn").textContent="استكمال";
+  }else{
+    run.paused=false;run.end=Date.now()+run.rem;
+    spotImg.style.visibility="visible";veil.hidden=true;
+    $("pauseBtn").textContent="إيقاف مؤقت";
+  }
+}
+function quit(){
+  if(!run)return;
+  clearTimers();
+  var seen=run.i+((run.phase==="spot"||run.phase==="gap"||run.phase==="reveal")?1:0);
+  run.order=run.order.slice(0,Math.max(0,Math.min(seen,run.order.length)));
+  run.marks=run.marks.slice(0,run.order.length);
+  finish(true);
+}
+function onNext(){
+  if(!run||run.paused||run.editing)return;
+  if(run.phase==="spot")endSpot();
+  else if(run.phase==="reveal")advance();
+}
+$("pauseBtn").addEventListener("click",pause);
+$("nextBtn").addEventListener("click",onNext);
+$("quitBtn").addEventListener("click",function(){
+  var b=$("quitBtn");
+  if(b.dataset.armed==="1"){b.dataset.armed="0";b.textContent="إنهاء الامتحان";quit();return}
+  b.dataset.armed="1";b.textContent="اضغط تاني للتأكيد";
+  setTimeout(function(){b.dataset.armed="0";b.textContent="إنهاء الامتحان"},2500);
+});
+document.addEventListener("keydown",function(e){
+  var ta=e.target;
+  if(ta&&ta.tagName==="TEXTAREA"&&ta.name&&ta.name.charAt(0)==="a"&&ta.rows===1&&e.key==="Enter"&&!e.shiftKey&&ta.form){
+    e.preventDefault();
+    if(ta.form.requestSubmit)ta.form.requestSubmit();else ta.form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));
+    return;
+  }
+  if(!$("lightbox").hidden){if(e.key==="Escape")$("lightbox").hidden=true;return}
+  var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;
+  if($("exam").hidden||!run)return;
+  if(e.key==="Escape"){pause();return}
+  if(e.key===" "||e.key==="Enter"||e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if(e.target&&e.target.closest&&e.target.closest("button")&&e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    e.preventDefault();onNext();return;
+  }
+  if(run.phase==="reveal"&&!run.paused){
+    if(e.key==="1")markNext(true);
+    else if(e.key==="2")markNext(false);
+  }
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&run&&!$("exam").hidden&&!run.paused)pause();
+});
+$("startBtn").addEventListener("click",function(){
+  var s=settings();
+  if(!s.pool.length)return;
+  start(arrange(shuffle(s.pool.slice()).slice(0,s.count)));
+});
+
+/* ------------------------------------------------------------ review */
+var filter="all",editIdx=-1;
+function setBrowse(on){
+  $("review").classList.toggle("browse",on);
+  $("backBtn").hidden=!on;
+  $("revEyebrow").textContent=on?"تصفّح وتعديل":"النتيجة";
+  $("revTitle").textContent=on?"كل الصور والإجابات":"راجع إجاباتك";
+}
+function chIdx(it){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===it.ch[0])return i;return 99}
+$("browseBtn").addEventListener("click",function(){
+  var list=pool().slice().sort(function(a,b){return chIdx(a)-chIdx(b)||a.s-b.s});
+  if(!list.length){toast("اختار شابتر واحد على الأقل");return}
+  run={order:list,marks:list.map(function(it){return it.parts.map(function(){return null})}),browse:true,phase:"browse"};
+  setBrowse(true);editIdx=-1;filter="all";
+  show("review");renderReview();
+});
+$("backBtn").addEventListener("click",function(){run=null;setBrowse(false);editIdx=-1;show("setup");refresh()});
+function finish(early){
+  clearTimers();
+  $("pauseBtn").textContent="إيقاف مؤقت";
+  setBrowse(false);editIdx=-1;
+  show("review");
+  filter="all";setFilter("all");
+}
+function totals(){
+  var ok=0,bad=0,open=0,all=0;
+  run.marks.forEach(function(g){g.forEach(function(v){all++;if(v===true)ok++;else if(v===false)bad++;else open++})});
+  return {ok:ok,bad:bad,open:open,all:all};
+}
+function renderSummary(){
+  var t=totals(),order=run.order;
+  $("scoreNum").textContent=t.ok+" / "+t.all;
+  var pct=t.all?Math.round(100*t.ok/t.all):0;
+  $("scorePct").textContent=pct+"% صح"+(t.open?" · لسه "+t.open+" إجابة متصححتش":"");
+  $("meterFill").style.width=pct+"%";
+  var tp={};
+  order.forEach(function(it,i){
+    var o=tp[it.t]||(tp[it.t]={ok:0,all:0});
+    run.marks[i].forEach(function(v){o.all++;if(v===true)o.ok++});
+  });
+  var keys=Object.keys(tp).sort(function(a,b){return tp[a].ok/tp[a].all-tp[b].ok/tp[b].all});
+  $("topics").innerHTML=keys.map(function(k){
+    var o=tp[k],cls=o.ok===o.all?"chip full":(o.ok/o.all<0.5?"chip low":"chip");
+    return '<span class="'+cls+'">'+esc(TOPICS[k]||k)+' <b>'+o.ok+'/'+o.all+'</b></span>';
+  }).join("");
+  $("wrongBtn").disabled=!(t.bad||t.open);
+}
+function itemState(i){
+  var m=run.marks[i];
+  if(m.some(function(v){return v===false}))return "wrong";
+  if(m.some(function(v){return v===null}))return "open";
+  return "ok";
+}
+function renderReview(){
+  if(!run.browse)renderSummary();
+  var html="",order=run.order;
+  order.forEach(function(it,i){
+    var st=itemState(i);
+    if(filter==="wrong"&&st!=="wrong")return;
+    if(filter==="open"&&st!=="open")return;
+    html+='<article class="card" data-i="'+i+'"><button class="thumb" type="button" data-zoom="'+it.id+'" aria-label="تكبير الصورة"><img src="Anatomy-Site/img/'+it.id+'.jpg" alt="" loading="lazy"></button><div>';
+    html+='<div class="cardhead"><span class="no">#'+(i+1)+'</span><span>سؤال '+it.s+' · '+(it.o?'امتحان سابق':'تدريب')+'</span><span>'+esc(TOPICS[it.t]||it.t)+'</span>'
+      +it.ch.map(function(c){return '<span class="chtag">'+esc(chName(c))+'</span>'}).join("")
+      +(it.edited?'<span class="badge-ed">معدّلة</span>':'')+(editIdx===i?'':'<button class="linkbtn" type="button" data-act="edit">عدّل</button>')+'</div>';
+    if(editIdx===i){html+=editFormHtml(it)+'</div></article>';return}
+    it.parts.forEach(function(p,pi){
+      var m=run.marks[i][pi];
+      html+='<div class="prow"><div>'+((p.label||p.unsure)?'<div class="plabel">'+dotHtml(p)+esc(p.label||"")+(p.unsure?' <span class="unsure">مش متأكد منها 100%</span>':"")+'</div>':"")
+        +'<div class="ans">'+esc(p.ans)+'</div></div>'
+        +'<div class="marks"><button class="mark y" type="button" data-i="'+i+'" data-p="'+pi+'" data-v="1" aria-pressed="'+(m===true)+'" aria-label="صح">✓</button>'
+        +'<button class="mark n" type="button" data-i="'+i+'" data-p="'+pi+'" data-v="0" aria-pressed="'+(m===false)+'" aria-label="غلط">✗</button></div></div>';
+    });
+    if(it.note)html+='<p class="note">'+esc(it.note)+'</p>';
+    if(it.inferred&&!it.edited)html+='<p class="note">'+esc(QNOTE)+'</p>';
+    html+='</div></article>';
+  });
+  $("cards").innerHTML=html||'<p class="meta">'+(filter==="wrong"?"مفيش إجابات غلط. كمّل كده.":"مفيش حاجة هنا.")+'</p>';
+}
+function setFilter(f){
+  filter=f;
+  $("fAll").setAttribute("aria-pressed",String(f==="all"));
+  $("fWrong").setAttribute("aria-pressed",String(f==="wrong"));
+  $("fOpen").setAttribute("aria-pressed",String(f==="open"));
+  renderReview();
+}
+function renderKeep(){var sc=window.scrollY;renderReview();window.scrollTo(0,sc)}
+$("cards").addEventListener("submit",function(e){
+  e.preventDefault();
+  var f=e.target,v=readForm(f);
+  saveEdit(f.dataset.id,v.a,v.n);editIdx=-1;renderKeep();
+});
+$("cards").addEventListener("click",function(e){
+  var act=e.target.closest("[data-act]");
+  if(act){
+    var card=act.closest(".card"),i=card?+card.dataset.i:-1;
+    if(act.dataset.act==="edit"){
+      editIdx=i;renderKeep();
+      var inp=document.querySelector('.card[data-i="'+i+'"] textarea');if(inp)inp.focus({preventScroll:true});
+    }else if(act.dataset.act==="cancel"){editIdx=-1;renderKeep()}
+    else if(act.dataset.act==="reset"){resetEdit(run.order[i].id);editIdx=-1;renderKeep()}
+    return;
+  }
+  var m=e.target.closest(".mark");
+  if(m){
+    var i=+m.dataset.i,p=+m.dataset.p,v=m.dataset.v==="1";
+    run.marks[i][p]=(run.marks[i][p]===v)?null:v;
+    var scroll=window.scrollY;
+    renderReview();window.scrollTo(0,scroll);
+    return;
+  }
+  var z=e.target.closest("[data-zoom]");
+  if(z){$("lightImg").src="Anatomy-Site/img/"+z.dataset.zoom+".jpg";$("lightbox").hidden=false}
+});
+$("lightbox").addEventListener("click",function(){$("lightbox").hidden=true});
+$("fAll").addEventListener("click",function(){setFilter("all")});
+$("fWrong").addEventListener("click",function(){setFilter("wrong")});
+$("fOpen").addEventListener("click",function(){setFilter("open")});
+$("againBtn").addEventListener("click",function(){run=null;show("setup");refresh()});
+$("wrongBtn").addEventListener("click",function(){
+  var items=run.order.filter(function(it,i){return itemState(i)!=="ok"});
+  if(items.length)start(arrange(items));
+});
+})();
+</script>
+
+</body></html>
